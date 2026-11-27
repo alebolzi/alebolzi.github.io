@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b10">
+  <title>Bitcoin Countdown | Halving & All Time High</title>
+  <style>
+    :root { color-scheme:dark; --orange:#f7931a; --muted:#9299a8; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;min-height:100vh;display:grid;place-items:center;padding:32px 20px;
+      background:radial-gradient(ellipse at 50% 30%,#20202a 0%,#10131b 42%,#080a0f 100%);
+      color:#f5f6fa;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;
+    }
+    .wrap { width:min(900px,100%);text-align:center; }
+    .coin {
+      width:76px;height:76px;margin:0 auto 28px;border-radius:50%;display:grid;place-items:center;
+      color:#111;font-size:43px;font-weight:800;background:linear-gradient(145deg,#ffc15c,#f7931a);
+      box-shadow:0 0 55px #f7931a35,inset 0 2px 3px #fff8;
+    }
+    .eyebrow { color:var(--orange);font-size:12px;font-weight:800;letter-spacing:.28em;text-transform:uppercase; }
+    h1 { margin:13px 0 10px;font-size:clamp(34px,7vw,66px);line-height:1.02;letter-spacing:-.055em; }
+    .subtitle { margin:0 auto 42px;color:var(--muted);font-size:15px; }
+    .countdowns { display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center; }
+    .event {
+      position:relative;padding:25px 18px 22px;border:1px solid #ffffff13;border-radius:18px;
+      background:linear-gradient(180deg,#ffffff0c,#ffffff04);box-shadow:0 18px 55px #0003;
+    }
+    .event-head { display:flex;align-items:center;justify-content:center;gap:9px; }
+    .event-name { color:#f5f6fa;font-size:14px;font-weight:800;letter-spacing:.13em;text-transform:uppercase; }
+    .edit-btn {
+      display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid #ffffff20;
+      border-radius:9px;background:#ffffff0a;color:#aeb5c3;cursor:pointer;transition:.2s;
+    }
+    .edit-btn:hover { color:var(--orange);border-color:#f7931a80;background:#f7931a12; }
+    .edit-btn svg { width:14px;height:14px; }
+    .event-date { margin:8px 0 20px;color:var(--muted);font-size:12px;letter-spacing:.06em; }
+    .timer { display:grid;grid-template-columns:repeat(4,1fr);gap:8px; }
+    .unit { min-width:0;padding:16px 5px 13px;border:1px solid #ffffff0d;border-radius:12px;background:#00000018; }
+    .number { display:block;font-variant-numeric:tabular-nums;font-size:clamp(26px,5vw,47px);font-weight:750;letter-spacing:-.06em; }
+    .label { display:block;margin-top:7px;color:var(--muted);font-size:9px;font-weight:750;letter-spacing:.12em;text-transform:uppercase; }
+    .live { display:inline-flex;align-items:center;gap:8px;margin-top:28px;color:#8f97a7;font-size:11px;letter-spacing:.16em;text-transform:uppercase; }
+    .dot { width:7px;height:7px;border-radius:50%;background:#39d98a;box-shadow:0 0 12px #39d98a; }
+    dialog {
+      width:min(360px,calc(100% - 32px));padding:24px;border:1px solid #ffffff20;border-radius:18px;
+      background:#151923;color:#f5f6fa;box-shadow:0 24px 80px #000a;
+    }
+    dialog::backdrop { background:#000a;backdrop-filter:blur(5px); }
+    .modal-title { margin:0 0 7px;font-size:18px;font-weight:800; }
+    .modal-desc { margin:0 0 20px;color:var(--muted);font-size:13px; }
+    input[type="date"] {
+      width:100%;padding:12px;border:1px solid #ffffff22;border-radius:10px;background:#0b0e15;
+      color:#fff;font:inherit;color-scheme:dark;
+    }
+    .actions { display:flex;gap:9px;margin-top:20px; }
+    .actions button {
+      flex:1;padding:11px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff0a;
+      color:#e7e9ef;font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+    }
+    .actions .save { background:var(--orange);border-color:var(--orange);color:#17110a; }
+    @media(max-width:650px) {
+      .countdowns { grid-template-columns:1fr;gap:13px; }
+      .event { padding:21px 14px 18px; }
+      .subtitle { margin-bottom:30px; }
+    }
+    @media(max-width:360px) {
+      .timer { gap:5px; }.unit { padding:13px 2px 11px; }
+      .number { font-size:25px; }.label { font-size:8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="coin" aria-hidden="true">₿</div>
+    <div class="eyebrow">The next chapter</div>
+    <h1>BITCOIN<br>COUNTDOWN</h1>
+    <p class="subtitle">Due date. Un solo viaggio verso il prossimo ciclo Bitcoin.</p>
+
+    <section class="countdowns" aria-label="Countdown Bitcoin">
+      <article class="event">
+        <div class="event-head">
+          <div class="event-name">Bitcoin Halving</div>
+          <button class="edit-btn" type="button" aria-label="Modifica data Bitcoin Halving" title="Modifica data" onclick="openEditor('halving')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 4 4"/><path d="M4 20l4.5-1 11-11a2.83 2.83 0 0 0-4-4l-11 11L4 20Z"/><path d="M13.5 6.5l4 4"/></svg>
+          </button>
+        </div>
+        <div class="event-date" id="halving-date">11 APRILE 2028 · 00:00</div>
+        <div class="timer">
+          <div class="unit"><span class="number" id="halving-days">000</span><span class="label">Giorni</span></div>
+          <div class="unit"><span class="number" id="halving-hours">00</span><span class="label">Ore</span></div>
+          <div class="unit"><span class="number" id="halving-minutes">00</span><span class="label">Minuti</span></div>
+          <div class="unit"><span class="number" id="halving-seconds">00</span><span class="label">Secondi</span></div>
+        </div>
+      </article>
+
+      <article class="event">
+        <div class="event-head">
+          <div class="event-name">Bitcoin All Time High</div>
+          <button class="edit-btn" type="button" aria-label="Modifica data Bitcoin All Time High" title="Modifica data" onclick="openEditor('ath')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 4 4 4"/><path d="M4 20l4.5-1 11-11a2.83 2.83 0 0 0-4-4l-11 11L4 20Z"/><path d="M13.5 6.5l4 4"/></svg>
+          </button>
+        </div>
+        <div class="event-date" id="ath-date">05 SETTEMBRE 2029 · 00:00</div>
+        <div class="timer">
+          <div class="unit"><span class="number" id="ath-days">000</span><span class="label">Giorni</span></div>
+          <div class="unit"><span class="number" id="ath-hours">00</span><span class="label">Ore</span></div>
+          <div class="unit"><span class="number" id="ath-minutes">00</span><span class="label">Minuti</span></div>
+          <div class="unit"><span class="number" id="ath-seconds">00</span><span class="label">Secondi</span></div>
+        </div>
+      </article>
+    </section>
+    <div class="live"><span class="dot"></span> COUNTDOWNS LIVE</div>
+  </main>
+
+  <dialog id="editor">
+    <form id="edit-form">
+      <h2 class="modal-title">Modifica data</h2>
+      <p class="modal-desc" id="edit-description">Scegli la nuova data del countdown.</p>
+      <input id="date-input" type="date" required>
+      <div class="actions">
+        <button type="button" onclick="closeEditor()">Annulla</button>
+        <button class="save" type="submit">Salva data</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const events = {
+      halving: { date: '2028-04-11', label: 'Bitcoin Halving' },
+      ath: { date: '2029-09-05', label: 'Bitcoin All Time High' }
+    };
+    const months = ['GENNAIO','FEBBRAIO','MARZO','APRILE','MAGGIO','GIUGNO','LUGLIO','AGOSTO','SETTEMBRE','OTTOBRE','NOVEMBRE','DICEMBRE'];
+    const $ = id => document.getElementById(id);
+    let editingKey = null;
+
+    function localTarget(dateString) {
+      const [year, month, day] = dateString.split('-').map(Number);
+      return new Date(year, month - 1, day, 0, 0, 0).getTime();
+    }
+    function formatDate(dateString) {
+      const [year, month, day] = dateString.split('-').map(Number);
+      return `${String(day).padStart(2,'0')} ${months[month-1]} ${year} · 00:00`;
+    }
+    function updateCountdown(key) {
+      const target = localTarget(events[key].date);
+      let diff = Math.max(0, target - Date.now());
+      const days = Math.floor(diff / 86400000); diff %= 86400000;
+      const hours = Math.floor(diff / 3600000); diff %= 3600000;
+      const minutes = Math.floor(diff / 60000); diff %= 60000;
+      const seconds = Math.floor(diff / 1000);
+      $(`${key}-days`).textContent = String(days).padStart(3, '0');
+      $(`${key}-hours`).textContent = String(hours).padStart(2, '0');
+      $(`${key}-minutes`).textContent = String(minutes).padStart(2, '0');
+      $(`${key}-seconds`).textContent = String(seconds).padStart(2, '0');
+      $(`${key}-date`).textContent = formatDate(events[key].date);
+    }
+    function update() { updateCountdown('halving'); updateCountdown('ath'); }
+
+    function openEditor(key) {
+      editingKey = key;
+      $('edit-description').textContent = `Nuova data per ${events[key].label}.`;
+      $('date-input').value = events[key].date;
+      $('editor').showModal();
+    }
+    function closeEditor() { $('editor').close(); editingKey = null; }
+    $('edit-form').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!editingKey || !$('date-input').value) return;
+      events[editingKey].date = $('date-input').value;
+      update();
+      closeEditor();
+    });
+
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>

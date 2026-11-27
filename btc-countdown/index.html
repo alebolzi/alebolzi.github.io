@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090d">
+  <title>Bitcoin All Time High | Countdown</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;700;800;900;950&family=JetBrains+Mono:wght@500;700&family=Rubik+Glitch&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090d;
+      --card: #111119;
+      --card2: #171721;
+      --card3: #1c1c28;
+      --text: #f5f5f7;
+      --muted: #8e8e9d;
+      --line: #282833;
+      --line2: #34343f;
+      --accent: #9d7cff;
+      --accent-2: #b79bff;
+      --green: #55e6a5;
+      --gold: #ffd166;
+      --pink: #ff6fae;
+      --red: #ff5d6c;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+
+    body {
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, #211747 0, transparent 38%),
+        radial-gradient(circle at 10% 90%, #111b2b 0, transparent 28%),
+        radial-gradient(circle at 90% 10%, #1a0e2b 0, transparent 30%),
+        var(--bg);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: .35;
+      animation: float 18s ease-in-out infinite;
+    }
+    body::before {
+      width: 360px;
+      height: 360px;
+      background: var(--accent);
+      top: -120px;
+      right: -100px;
+    }
+    body::after {
+      width: 320px;
+      height: 320px;
+      background: var(--pink);
+      bottom: -120px;
+      left: -100px;
+      animation-delay: -9s;
+      opacity: .22;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -30px) scale(1.08); }
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      width: min(940px, 100%);
+      background: rgba(13, 13, 20, .82);
+      border: 1px solid var(--line);
+      border-radius: clamp(20px, 3vw, 30px);
+      padding: clamp(22px, 3.2vw, 40px);
+      box-shadow: 0 30px 100px #000a, inset 0 1px 0 rgba(255,255,255,.04);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: clamp(22px, 3vh, 34px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .5; transform: scale(.7); }
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 6.5vw, 4.2rem);
+      line-height: .94;
+      margin: 14px 0 12px;
+      font-weight: 950;
+      letter-spacing: -.06em;
+    }
+    h1 span {
+      background: linear-gradient(120deg, var(--accent) 0%, var(--pink) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: clamp(.95rem, 1.6vw, 1.08rem);
+      max-width: 640px;
+      margin: 0 auto;
+      line-height: 1.55;
+    }
+    .sub-highlight {
+      font-weight: 800;
+      background: linear-gradient(120deg, var(--accent) 0%, var(--pink) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -.01em;
+    }
+
+    /* PRIMARY COUNTDOWN CARD */
+    .countdown-card {
+      position: relative;
+      padding: clamp(20px, 3vw, 30px);
+      border-radius: clamp(20px, 2.5vw, 26px);
+      background:
+        radial-gradient(circle at 100% 0%, rgba(157,124,255,.18) 0, transparent 52%),
+        radial-gradient(circle at 0% 100%, rgba(255,111,174,.12) 0, transparent 52%),
+        linear-gradient(180deg, #1a1726 0%, #110f1c 100%);
+      border: 1px solid #40315e;
+      overflow: hidden;
+      transition: border-color .3s ease;
+    }
+    .countdown-card.reached {
+      border-color: rgba(85,230,165,.45);
+    }
+    .countdown-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.035) 50%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .card-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btc-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: var(--text);
+      background: linear-gradient(135deg, rgba(157,124,255,.22), rgba(255,111,174,.18));
+      border: 1px solid rgba(183,155,255,.35);
+      box-shadow: 0 0 24px rgba(157,124,255,.2);
+      flex-shrink: 0;
+    }
+
+    .card-kicker {
+      color: #c7b8f7;
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .card-heading {
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 900;
+      letter-spacing: -.03em;
+      margin-top: 2px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: .74rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      transition: all .3s ease;
+    }
+    .status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      box-shadow: 0 0 10px currentColor;
+    }
+    .status.live {
+      background: rgba(85,230,165,.12);
+      color: var(--green);
+      border: 1px solid rgba(85,230,165,.32);
+    }
+    .status.live::before {
+      background: var(--green);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .status.reached {
+      background: rgba(255,209,102,.14);
+      color: var(--gold);
+      border: 1px solid rgba(255,209,102,.35);
+    }
+    .status.reached::before {
+      background: var(--gold);
+    }
+
+    /* 4 COUNTDOWN UNITS GRID (GIORNI, ORE, MINUTI, SECONDI) */
+    .units-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .unit-box {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--card2) 0%, var(--card) 100%);
+      border: 1px solid var(--line);
+      padding: clamp(16px, 2vw, 22px) 12px;
+      border-radius: clamp(16px, 2vw, 20px);
+      text-align: center;
+      transition: border-color .25s ease, transform .25s ease;
+    }
+    .unit-box:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px) rotate(-0.6deg);
+    }
+    .unit-box:nth-child(even):hover {
+      transform: translateY(-3px) rotate(0.6deg);
+    }
+    .unit-box::after {
+      content: "";
+      position: absolute;
+      inset: auto -30px -50px auto;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: .06;
+      filter: blur(18px);
+      pointer-events: none;
+    }
+
+    .unit-num {
+      display: block;
+      font-family: 'Bangers', 'Rubik Glitch', Impact, sans-serif;
+      font-size: clamp(2.3rem, 6.2vw, 3.85rem);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: .04em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, #ffffff 10%, var(--accent-2) 65%, var(--pink) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 rgba(9, 9, 13, 0.9));
+    }
+
+    .unit-label {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    /* TARGET READOUT + INLINE PENCIL EDITOR */
+    .target-row {
+      position: relative;
+      z-index: 1;
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: rgba(9, 9, 13, .55);
+      border: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .target-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: .84rem;
+      color: var(--muted);
+    }
+    .target-meta .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(157,124,255,.14);
+      color: var(--accent-2);
+      border: 1px solid rgba(157,124,255,.28);
+    }
+    .target-date-text {
+      color: var(--text);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pencil-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--line2);
+      background: var(--card2);
+      color: var(--accent-2);
+      font-family: inherit;
+      font-size: .76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+    .pencil-btn:hover {
+      border-color: var(--accent);
+      background: rgba(157,124,255,.14);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .pencil-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .inline-editor {
+      position: relative;
+      z-index: 1;
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--card2);
+      border: 1px solid rgba(157,124,255,.38);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .inline-editor.open {
+      display: flex;
+      animation: fadeSlide .2s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .inline-editor label {
+      font-size: .76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .dt-input {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line2);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+      color-scheme: dark;
+    }
+    .dt-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(157,124,255,.18);
+    }
+
+    .btn-save {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(120deg, var(--accent), var(--pink));
+      color: #09090d;
+      font-family: inherit;
+      font-size: .78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .15s ease, filter .2s ease;
+    }
+    .btn-save:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-reset {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line2);
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: .76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+    .btn-reset:hover {
+      color: var(--text);
+      border-color: var(--accent-2);
+      background: rgba(255,255,255,.04);
+    }
+
+    .editor-msg {
+      width: 100%;
+      font-size: .74rem;
+      color: var(--red);
+      min-height: 16px;
+    }
+
+    /* PROGRESS METER INSIDE PRIMARY CARD */
+    .meter {
+      position: relative;
+      z-index: 1;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(157,124,255,.22);
+    }
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: .86rem;
+    }
+    .meter-top strong {
+      font-weight: 800;
+      color: var(--text);
+    }
+    .meter-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--accent-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .track {
+      position: relative;
+      height: 18px;
+      background: #08080c;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--pink) 100%);
+      box-shadow: 0 0 20px rgba(157,124,255,.5);
+      transition: width .45s cubic-bezier(.2,.7,.3,1);
+    }
+
+    .meter-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: .75rem;
+      margin-top: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .meter-foot b {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* SECONDARY MILESTONE CARD: BITCOIN HALVING */
+    .halving-card {
+      margin-top: 22px;
+      padding: clamp(20px, 3vw, 28px);
+      border-radius: clamp(18px, 2.2vw, 24px);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(157,124,255,.15) 0, transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(255,111,174,.11) 0, transparent 55%),
+        linear-gradient(180deg, #14121f 0%, #0d0c14 100%);
+      border: 1px solid #382a52;
+      position: relative;
+      overflow: hidden;
+    }
+    .halving-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,.03) 50%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .halving-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .halving-title {
+      font-size: clamp(1.25rem, 2.6vw, 1.7rem);
+      font-weight: 950;
+      letter-spacing: -.04em;
+      background: linear-gradient(120deg, var(--accent) 0%, var(--pink) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .halving-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .halving-unit {
+      background: linear-gradient(180deg, var(--card2) 0%, var(--card) 100%);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .halving-num {
+      display: block;
+      font-family: 'Bangers', 'Rubik Glitch', Impact, sans-serif;
+      font-size: clamp(1.9rem, 4.5vw, 2.85rem);
+      font-weight: 400;
+      letter-spacing: .04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      line-height: 1.05;
+    }
+
+    .halving-label {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 720px) {
+      .units-grid,
+      .halving-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .card-top, .halving-top {
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 14px 8px; }
+      main { padding: 18px 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">All Time High | Halving</div>
+      <h1>Bitcoin <span>Countdown</span></h1>
+      <p class="sub">
+        <span class="sub-highlight">Monitoraggio temporale in tempo reale</span> verso il prossimo picco storico e l'halving di rete. Modifica qualsiasi data target con un clic.
+      </p>
+    </header>
+
+    <!-- PRIMARY COUNTDOWN CARD: BITCOIN ALL TIME HIGH -->
+    <section class="countdown-card" id="athCard" aria-label="Countdown Bitcoin All Time High">
+      <div class="card-top">
+        <div class="card-title-wrap">
+          <div class="btc-badge" aria-hidden="true">₿</div>
+          <div>
+            <div class="card-kicker">Milestone Principale</div>
+            <div class="card-heading">BITCOIN ALL TIME HIGH</div>
+          </div>
+        </div>
+        <div class="status live" id="athStatus">COUNTDOWN LIVE</div>
+      </div>
+
+      <div class="units-grid">
+        <div class="unit-box">
+          <span class="unit-num" id="athDays">000</span>
+          <span class="unit-label">Giorni</span>
+        </div>
+        <div class="unit-box">
+          <span class="unit-num" id="athHours">00</span>
+          <span class="unit-label">Ore</span>
+        </div>
+        <div class="unit-box">
+          <span class="unit-num" id="athMinutes">00</span>
+          <span class="unit-label">Minuti</span>
+        </div>
+        <div class="unit-box">
+          <span class="unit-num" id="athSeconds">00</span>
+          <span class="unit-label">Secondi</span>
+        </div>
+      </div>
+
+      <div class="target-row">
+        <div class="target-meta">
+          <span class="tag">TARGET ATH</span>
+          <span>Data stimata da Bolzi:</span>
+          <span class="target-date-text" id="athTargetDisplay">05/09/2029 · 00:00</span>
+        </div>
+        <button type="button" class="pencil-btn" id="athEditBtn" aria-expanded="false" aria-controls="athEditor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+          </svg>
+          <span>Modifica data</span>
+        </button>
+      </div>
+
+      <div class="inline-editor" id="athEditor">
+        <label for="athDateInput">Nuova data e ora ATH:</label>
+        <input type="datetime-local" id="athDateInput" class="dt-input" step="1">
+        <button type="button" class="btn-save" id="athSaveBtn">Salva</button>
+        <button type="button" class="btn-reset" id="athResetBtn">Default</button>
+        <div class="editor-msg" id="athMsg" role="alert"></div>
+      </div>
+
+      <div class="meter">
+        <div class="meter-top">
+          <strong>AVANZAMENTO DALLO SCORSO TOP</strong>
+          <span class="meter-pct" id="athProgressPct">0.00%</span>
+        </div>
+        <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="athProgressTrack">
+          <div class="fill" id="athProgressFill"></div>
+        </div>
+        <div class="meter-foot">
+          <span>Giorni: <b id="athEpochDays">0 / 0</b></span>
+          <span>Ore residue: <b id="athRemHours">0</b></span>
+          <span>Scorso top: <b>06/10/2025 00:00</b></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECONDARY MILESTONE CARD: BITCOIN HALVING -->
+    <section class="halving-card" id="halvingCard" aria-label="Countdown Bitcoin Halving">
+      <div class="halving-top">
+        <div>
+          <div class="card-kicker">Evento di Rete</div>
+          <div class="halving-title">BITCOIN HALVING</div>
+        </div>
+        <div class="status live" id="halvingStatus">COUNTDOWN LIVE</div>
+      </div>
+
+      <div class="halving-grid">
+        <div class="halving-unit">
+          <span class="halving-num" id="halvingDays">000</span>
+          <span class="halving-label">Giorni</span>
+        </div>
+        <div class="halving-unit">
+          <span class="halving-num" id="halvingHours">00</span>
+          <span class="halving-label">Ore</span>
+        </div>
+        <div class="halving-unit">
+          <span class="halving-num" id="halvingMinutes">00</span>
+          <span class="halving-label">Minuti</span>
+        </div>
+        <div class="halving-unit">
+          <span class="halving-num" id="halvingSeconds">00</span>
+          <span class="halving-label">Secondi</span>
+        </div>
+      </div>
+
+      <div class="target-row">
+        <div class="target-meta">
+          <span class="tag">HALVING</span>
+          <span>Data stimata:</span>
+          <span class="target-date-text" id="halvingTargetDisplay">11/04/2028 · 00:00</span>
+        </div>
+        <button type="button" class="pencil-btn" id="halvingEditBtn" aria-expanded="false" aria-controls="halvingEditor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+          </svg>
+          <span>Modifica data</span>
+        </button>
+      </div>
+
+      <div class="inline-editor" id="halvingEditor">
+        <label for="halvingDateInput">Nuova data e ora Halving:</label>
+        <input type="datetime-local" id="halvingDateInput" class="dt-input" step="1">
+        <button type="button" class="btn-save" id="halvingSaveBtn">Salva</button>
+        <button type="button" class="btn-reset" id="halvingResetBtn">Default</button>
+        <div class="editor-msg" id="halvingMsg" role="alert"></div>
+      </div>
+
+      <div class="meter">
+        <div class="meter-top">
+          <strong>AVANZAMENTO DALLO SCORSO HALVING</strong>
+          <span class="meter-pct" id="halvingProgressPct">0.00%</span>
+        </div>
+        <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="halvingProgressTrack">
+          <div class="fill" id="halvingProgressFill"></div>
+        </div>
+        <div class="meter-foot">
+          <span>Giorni: <b id="halvingEpochDays">0 / 0</b></span>
+          <span>Ore residue: <b id="halvingRemHours">0</b></span>
+          <span>Ultimo halving: <b>20/04/2024 00:00</b></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DEFAULT_ATH_MS = new Date(2029, 8, 5, 0, 0, 0).getTime();           // 5 settembre 2029, 00:00:00
+      const DEFAULT_HALVING_MS = new Date(2028, 3, 11, 0, 0, 0).getTime();       // 11 aprile 2028, 00:00:00
+      const ATH_BASELINE_START_MS = new Date(2025, 9, 6, 0, 0, 0).getTime();     // 6 ottobre 2025, 00:00:00
+      const HALVING_BASELINE_START_MS = new Date(2024, 3, 20, 0, 0, 0).getTime(); // 20 aprile 2024, 00:00:00
+      const MS_PER_DAY = 86400000;
+
+      const STORAGE_KEYS = {
+        ath: "btc_countdown_target_ath_v1",
+        halving: "btc_countdown_target_halving_v1"
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const pad2 = (n) => String(n).padStart(2, "0");
+      const pad3 = (n) => String(n).padStart(3, "0");
+
+      function loadStoredTimestamp(key, fallbackMs) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          if (!raw) return fallbackMs;
+          const parsed = Number(raw);
+          return Number.isFinite(parsed) && parsed > 0 ? parsed : fallbackMs;
+        } catch (_err) {
+          return fallbackMs;
+        }
+      }
+
+      function saveTimestamp(key, ms) {
+        try {
+          window.localStorage.setItem(key, String(ms));
+        } catch (_err) {
+          // Ignora errori di quota o modalità privata restrittiva
+        }
+      }
+
+      function toLocalInputValue(ms) {
+        const d = new Date(ms);
+        const year = d.getFullYear();
+        const month = pad2(d.getMonth() + 1);
+        const day = pad2(d.getDate());
+        const hours = pad2(d.getHours());
+        const minutes = pad2(d.getMinutes());
+        const seconds = pad2(d.getSeconds());
+        return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+      }
+
+      function formatReadableDate(ms) {
+        const d = new Date(ms);
+        const dateStr = d.toLocaleDateString("it-IT", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric"
+        });
+        const timeStr = d.toLocaleTimeString("it-IT", {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        return `${dateStr} · ${timeStr}`;
+      }
+
+      function breakdownDuration(diffMs) {
+        const clamped = Math.max(0, diffMs);
+        let rem = clamped;
+
+        const days = Math.floor(rem / MS_PER_DAY);
+        rem %= MS_PER_DAY;
+        const hours = Math.floor(rem / 3600000);
+        rem %= 3600000;
+        const minutes = Math.floor(rem / 60000);
+        const seconds = Math.floor((rem % 60000) / 1000);
+        const totalHours = Math.floor(clamped / 3600000);
+
+        return { days, hours, minutes, seconds, totalHours };
+      }
+
+      function computeEpochStats(nowMs, startMs, endMs) {
+        if (endMs <= startMs) {
+          const done = nowMs >= endMs ? 100 : 0;
+          return { pct: done, elapsedDays: 0, totalDays: 0 };
+        }
+        const totalSpan = endMs - startMs;
+        const elapsedRaw = Math.max(0, Math.min(totalSpan, nowMs - startMs));
+        const pct = (elapsedRaw / totalSpan) * 100;
+        const elapsedDays = Math.floor(elapsedRaw / MS_PER_DAY);
+        const totalDays = Math.max(1, Math.round(totalSpan / MS_PER_DAY));
+        return { pct, elapsedDays, totalDays };
+      }
+
+      let targetAthMs = loadStoredTimestamp(STORAGE_KEYS.ath, DEFAULT_ATH_MS);
+      let targetHalvingMs = loadStoredTimestamp(STORAGE_KEYS.halving, DEFAULT_HALVING_MS);
+
+      function syncTargetUI(type) {
+        if (type === "ath") {
+          const displayEl = $("athTargetDisplay");
+          const inputEl = $("athDateInput");
+          if (displayEl) displayEl.textContent = formatReadableDate(targetAthMs);
+          if (inputEl) inputEl.value = toLocalInputValue(targetAthMs);
+        } else {
+          const displayEl = $("halvingTargetDisplay");
+          const inputEl = $("halvingDateInput");
+          if (displayEl) displayEl.textContent = formatReadableDate(targetHalvingMs);
+          if (inputEl) inputEl.value = toLocalInputValue(targetHalvingMs);
+        }
+      }
+
+      function bindEditorControls(config) {
+        const editBtn = $(config.editBtnId);
+        const editorEl = $(config.editorId);
+        const inputEl = $(config.inputId);
+        const saveBtn = $(config.saveBtnId);
+        const resetBtn = $(config.resetBtnId);
+        const msgEl = $(config.msgId);
+
+        if (!editBtn || !editorEl || !inputEl || !saveBtn || !resetBtn) return;
+
+        editBtn.addEventListener("click", () => {
+          const willOpen = !editorEl.classList.contains("open");
+          editorEl.classList.toggle("open", willOpen);
+          editBtn.setAttribute("aria-expanded", String(willOpen));
+          if (msgEl) msgEl.textContent = "";
+          if (willOpen) {
+            inputEl.value = toLocalInputValue(config.getTarget());
+            inputEl.focus();
+          }
+        });
+
+        saveBtn.addEventListener("click", () => {
+          const rawVal = inputEl.value;
+          if (!rawVal) {
+            if (msgEl) msgEl.textContent = "Inserisci una data e un'ora valide.";
+            return;
+          }
+          const parsedMs = new Date(rawVal).getTime();
+          if (!Number.isFinite(parsedMs)) {
+            if (msgEl) msgEl.textContent = "Formato data non valido.";
+            return;
+          }
+          if (msgEl) msgEl.textContent = "";
+          config.setTarget(parsedMs);
+          saveTimestamp(config.storageKey, parsedMs);
+          syncTargetUI(config.type);
+          editorEl.classList.remove("open");
+          editBtn.setAttribute("aria-expanded", "false");
+          tick();
+        });
+
+        resetBtn.addEventListener("click", () => {
+          if (msgEl) msgEl.textContent = "";
+          config.setTarget(config.defaultMs);
+          saveTimestamp(config.storageKey, config.defaultMs);
+          syncTargetUI(config.type);
+          editorEl.classList.remove("open");
+          editBtn.setAttribute("aria-expanded", "false");
+          tick();
+        });
+      }
+
+      function tick() {
+        const now = Date.now();
+
+        // 1. Bitcoin All Time High (Giorni, Ore, Minuti, Secondi)
+        const athDiff = targetAthMs - now;
+        const athParts = breakdownDuration(athDiff);
+        const athReached = athDiff <= 0;
+
+        if ($("athDays")) $("athDays").textContent = pad3(athParts.days);
+        if ($("athHours")) $("athHours").textContent = pad2(athParts.hours);
+        if ($("athMinutes")) $("athMinutes").textContent = pad2(athParts.minutes);
+        if ($("athSeconds")) $("athSeconds").textContent = pad2(athParts.seconds);
+
+        const athStatusEl = $("athStatus");
+        const athCardEl = $("athCard");
+        if (athStatusEl && athCardEl) {
+          if (athReached) {
+            athStatusEl.textContent = "TARGET DATE REACHED";
+            athStatusEl.className = "status reached";
+            athCardEl.classList.add("reached");
+          } else {
+            athStatusEl.textContent = "COUNTDOWN LIVE";
+            athStatusEl.className = "status live";
+            athCardEl.classList.remove("reached");
+          }
+        }
+
+        const athEpoch = computeEpochStats(now, ATH_BASELINE_START_MS, targetAthMs);
+        if ($("athProgressFill")) $("athProgressFill").style.width = `${athEpoch.pct.toFixed(2)}%`;
+        if ($("athProgressPct")) $("athProgressPct").textContent = `${athEpoch.pct.toFixed(2)}%`;
+        if ($("athProgressTrack")) $("athProgressTrack").setAttribute("aria-valuenow", athEpoch.pct.toFixed(2));
+        if ($("athEpochDays")) $("athEpochDays").textContent = `${athEpoch.elapsedDays} / ${athEpoch.totalDays}`;
+        if ($("athRemHours")) $("athRemHours").textContent = athParts.totalHours.toLocaleString("it-IT");
+
+        // 2. Bitcoin Halving
+        const halvingDiff = targetHalvingMs - now;
+        const halvingParts = breakdownDuration(halvingDiff);
+        const halvingReached = halvingDiff <= 0;
+
+        if ($("halvingDays")) $("halvingDays").textContent = pad3(halvingParts.days);
+        if ($("halvingHours")) $("halvingHours").textContent = pad2(halvingParts.hours);
+        if ($("halvingMinutes")) $("halvingMinutes").textContent = pad2(halvingParts.minutes);
+        if ($("halvingSeconds")) $("halvingSeconds").textContent = pad2(halvingParts.seconds);
+
+        const halvingStatusEl = $("halvingStatus");
+        if (halvingStatusEl) {
+          if (halvingReached) {
+            halvingStatusEl.textContent = "HALVING REACHED";
+            halvingStatusEl.className = "status reached";
+          } else {
+            halvingStatusEl.textContent = "COUNTDOWN LIVE";
+            halvingStatusEl.className = "status live";
+          }
+        }
+
+        const halvingEpoch = computeEpochStats(now, HALVING_BASELINE_START_MS, targetHalvingMs);
+        if ($("halvingProgressFill")) $("halvingProgressFill").style.width = `${halvingEpoch.pct.toFixed(2)}%`;
+        if ($("halvingProgressPct")) $("halvingProgressPct").textContent = `${halvingEpoch.pct.toFixed(2)}%`;
+        if ($("halvingProgressTrack")) $("halvingProgressTrack").setAttribute("aria-valuenow", halvingEpoch.pct.toFixed(2));
+        if ($("halvingEpochDays")) $("halvingEpochDays").textContent = `${halvingEpoch.elapsedDays} / ${halvingEpoch.totalDays}`;
+        if ($("halvingRemHours")) $("halvingRemHours").textContent = halvingParts.totalHours.toLocaleString("it-IT");
+      }
+
+      bindEditorControls({
+        type: "ath",
+        editBtnId: "athEditBtn",
+        editorId: "athEditor",
+        inputId: "athDateInput",
+        saveBtnId: "athSaveBtn",
+        resetBtnId: "athResetBtn",
+        msgId: "athMsg",
+        storageKey: STORAGE_KEYS.ath,
+        defaultMs: DEFAULT_ATH_MS,
+        getTarget: () => targetAthMs,
+        setTarget: (ms) => { targetAthMs = ms; }
+      });
+
+      bindEditorControls({
+        type: "halving",
+        editBtnId: "halvingEditBtn",
+        editorId: "halvingEditor",
+        inputId: "halvingDateInput",
+        saveBtnId: "halvingSaveBtn",
+        resetBtnId: "halvingResetBtn",
+        msgId: "halvingMsg",
+        storageKey: STORAGE_KEYS.halving,
+        defaultMs: DEFAULT_HALVING_MS,
+        getTarget: () => targetHalvingMs,
+        setTarget: (ms) => { targetHalvingMs = ms; }
+      });
+
+      syncTargetUI("ath");
+      syncTargetUI("halving");
+      tick();
+      window.setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>
