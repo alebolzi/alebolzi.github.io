@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AUTO//TCO — Calcolatore Costo Reale Veicolo</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #13161c;
+      --surface-2: #1a1f28;
+      --border: #232832;
+      --text: #f1f5f9;
+      --muted: #8b96a8;
+      --lime: #a3e635;
+      --lime-dim: rgba(163, 230, 53, 0.14);
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.12);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-dim: rgba(244, 63, 94, 0.14);
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-badge {
+      background: var(--lime);
+      color: #0b1102;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.06em;
+    }
+
+    h1 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
+
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.84rem;
+      border-radius: 8px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    button:hover { border-color: var(--muted); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: var(--lime);
+      color: #0c1402;
+      border-color: var(--lime);
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: #bef264; border-color: #bef264; }
+
+    .btn-danger {
+      background: var(--rose-dim);
+      color: var(--rose);
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+    .btn-danger:hover { background: rgba(244, 63, 94, 0.25); }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Form Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .span-2 { grid-column: span 2; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+
+    label { font-size: 0.74rem; color: var(--muted); font-weight: 500; }
+
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-family: var(--font-mono);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"] { font-family: var(--font-sans); }
+    input:focus, select:focus { border-color: var(--cyan); }
+
+    /* Highlighted Horizon & Resale Box */
+    .resale-box {
+      grid-column: span 2;
+      background: var(--surface-2);
+      border: 1px solid rgba(163, 230, 53, 0.35);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 4px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .horizon-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .horizon-header label { color: var(--text); font-weight: 700; font-size: 0.8rem; }
+
+    .horizon-input-wrap { display: flex; align-items: center; gap: 6px; }
+
+    .horizon-input-wrap input[type="number"] {
+      width: 60px;
+      padding: 4px 6px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--cyan);
+      border-color: rgba(34, 211, 238, 0.4);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      background: var(--border);
+      border: none;
+      padding: 0;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
+    }
+
+    .resale-field label {
+      color: var(--lime);
+      font-weight: 700;
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .resale-mode-badge {
+      font-size: 0.67rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .resale-mode-badge.manual {
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    .resale-input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .resale-input-group input {
+      border-color: rgba(163, 230, 53, 0.45);
+      background: rgba(163, 230, 53, 0.06);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--lime);
+      flex: 1;
+    }
+
+    .resale-input-group.is-manual input {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.09);
+      color: var(--amber);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--cyan);
+      color: var(--text);
+    }
+
+    .icon-btn.active-pencil {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    .icon-btn.btn-auto-reset {
+      border-color: rgba(34, 211, 238, 0.4);
+      background: var(--cyan-dim);
+      color: var(--cyan);
+    }
+
+    /* Outputs Stack */
+    .outputs-stack { display: grid; gap: 14px; }
+
+    /* HERO RESULT CARD (Primary Result: Se vendi l'auto) */
+    .hero-card {
+      background: linear-gradient(135deg, #13181a 0%, #11161f 100%);
+      border: 1px solid rgba(163, 230, 53, 0.45);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      display: grid;
+      gap: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-top {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .hero-top { grid-template-columns: 1fr; gap: 14px; }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--lime-dim);
+      color: var(--lime);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .hero-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .hero-main-value {
+      font-size: clamp(2.1rem, 4vw, 2.85rem);
+      font-weight: 800;
+      color: var(--lime);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-main-value span {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .hero-side {
+      background: rgba(11, 13, 16, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .hero-sub-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.84rem;
+    }
+
+    .hero-sub-row span:first-child { color: var(--muted); }
+    .hero-sub-row strong { font-size: 1.05rem; color: var(--text); }
+
+    /* Interactive Cost Breakdown (Donut + List) */
+    .hero-breakdown {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 680px) {
+      .hero-breakdown { grid-template-columns: 1fr; justify-items: center; }
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .donut-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .donut-slice {
+      fill: none;
+      stroke-width: 24;
+      cursor: pointer;
+      transition: stroke-width 0.18s ease, opacity 0.18s ease, filter 0.18s ease;
+    }
+
+    .donut-slice:hover,
+    .donut-slice.active {
+      stroke-width: 29;
+      filter: brightness(1.12);
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 34px;
+      background: #101419;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      pointer-events: none;
+    }
+
+    .donut-center-lbl {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      line-height: 1.15;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .donut-center-val {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .donut-center-pct {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--lime);
+    }
+
+    .breakdown-box {
+      width: 100%;
+    }
+
+    .breakdown-header {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .breakdown-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 520px) {
+      .breakdown-list { grid-template-columns: 1fr; }
+    }
+
+    .bd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(11, 13, 16, 0.55);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .bd-item:hover,
+    .bd-item.active {
+      border-color: var(--lime);
+      background: rgba(163, 230, 53, 0.08);
+      transform: translateX(2px);
+    }
+
+    .bd-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .bd-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .bd-name {
+      color: var(--text);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bd-right {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .bd-val { font-weight: 700; color: var(--text); }
+    .bd-pct { font-size: 0.7rem; color: var(--muted); }
+
+    /* SECONDARY ROW: Intermediate "Se NON vendi" + Compact Technical Telemetry */
+    .secondary-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .secondary-grid { grid-template-columns: 1fr; }
+    }
+
+    .sub-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .sub-card-header {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .mini-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mini-metric {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .mini-metric .lbl { font-size: 0.69rem; color: var(--muted); display: block; margin-bottom: 2px; }
+    .mini-metric .val { font-size: 0.92rem; font-weight: 700; color: var(--text); }
+
+    /* Discrete Intermediate Telemetry Strip */
+    .telemetry-list {
+      display: grid;
+      gap: 7px;
+      font-size: 0.8rem;
+    }
+
+    .telemetry-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: var(--surface-2);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .telemetry-item span:first-child { color: var(--muted); }
+    .telemetry-item .val { font-weight: 700; color: var(--cyan); }
+    .telemetry-item .val.warn { color: var(--rose); }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: right;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child { text-align: left; }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(35, 40, 50, 0.65);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr.target-year { background: rgba(163, 230, 53, 0.1); }
+    tr.target-year td {
+      color: var(--lime);
+      font-weight: 700;
+      border-top: 1px solid rgba(163, 230, 53, 0.35);
+      border-bottom: 1px solid rgba(163, 230, 53, 0.35);
+    }
+
+    /* History Section */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 12px;
+    }
+
+    .hist-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s;
+    }
+
+    .hist-item:hover { border-color: var(--lime); }
+
+    .hist-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hist-title { font-weight: 700; font-size: 0.92rem; }
+    .hist-date { font-size: 0.7rem; color: var(--muted); }
+
+    .hist-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 0.77rem;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: 8px;
+    }
+
+    .hist-actions { display: flex; gap: 6px; }
+    .hist-actions button { flex: 1; padding: 6px 8px; font-size: 0.75rem; }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--lime);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-align: center;
+      padding: 18px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header>
+      <div class="brand">
+        <span class="brand-badge">AUTO // TCO</span>
+        <h1>Calcolatore Costo Reale Veicolo</h1>
+      </div>
+      <div class="header-actions">
+        <button id="btnReset" title="Ripristina valori predefiniti">Reset</button>
+        <button id="btnSave" class="btn-primary">+ Salva nello storico</button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="main-grid">
+      <!-- LEFT: INPUTS -->
+      <section class="card">
+        <div class="card-title">
+          <span>Dati Veicolo &amp; Spese</span>
+          <span class="num" style="color:var(--cyan)" id="fuelUnitBadge">€/L</span>
+        </div>
+
+        <form id="tcoForm" class="form-grid" onsubmit="return false;">
+          <div class="field span-2">
+            <label for="veicolo">Veicolo</label>
+            <input type="text" id="veicolo" value="Volkswagen Golf 2.0 TDI" placeholder="Es. Toyota Yaris Hybrid" />
+          </div>
+
+          <div class="field">
+            <label for="prezzo">Prezzo acquisto (€)</label>
+            <input type="number" id="prezzo" value="18500" min="0" step="100" />
+          </div>
+
+          <div class="field">
+            <label for="passaggio">Passaggio proprietà (€)</label>
+            <input type="number" id="passaggio" value="650" min="0" step="10" />
+          </div>
+
+          <div class="field">
+            <label for="kmIniziali">Km iniziali (all'acquisto)</label>
+            <input type="number" id="kmIniziali" value="45000" min="0" step="1000" />
+          </div>
+
+          <div class="field">
+            <label for="kmAnnui">Km annui (km/anno)</label>
+            <input type="number" id="kmAnnui" value="15000" min="0" step="500" />
+          </div>
+
+          <div class="field">
+            <label for="carburante">Carburante</label>
+            <select id="carburante">
+              <option value="B">Benzina (B)</option>
+              <option value="D" selected>Diesel (D)</option>
+              <option value="G">GPL (G)</option>
+              <option value="M">Metano (M)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="consumo" id="lblConsumo">Consumo (km/L)</label>
+            <input type="number" id="consumo" value="19.5" min="0.1" step="0.1" />
+          </div>
+
+          <div class="field">
+            <label for="costoCarburante" id="lblCostoCarb">Costo carburante (€/L)</label>
+            <input type="number" id="costoCarburante" value="1.72" min="0" step="0.01" />
+          </div>
+
+          <div class="field">
+            <label for="manutenzione">Manutenzione annua (€)</label>
+            <input type="number" id="manutenzione" value="450" min="0" step="25" />
+          </div>
+
+          <div class="field">
+            <label for="bollo">Bollo annuo (€)</label>
+            <input type="number" id="bollo" value="280" min="0" step="10" />
+          </div>
+
+          <div class="field">
+            <label for="assicurazione">Assicurazione annua (€)</label>
+            <input type="number" id="assicurazione" value="620" min="0" step="20" />
+          </div>
+
+          <div class="field">
+            <label for="gomme4Anni">Gomme per 4 anni (€)</label>
+            <input type="number" id="gomme4Anni" value="480" min="0" step="20" />
+          </div>
+
+          <div class="field">
+            <label for="revisione">Revisione ogni 2 anni (€)</label>
+            <input type="number" id="revisione" value="79" min="0" step="5" />
+          </div>
+
+          <div class="field span-2">
+            <label for="durataMotore">Durata motore stimata (km)</label>
+            <input type="number" id="durataMotore" value="280000" min="10000" step="5000" />
+          </div>
+
+          <!-- Horizon X & User-Defined Resale Value -->
+          <div class="resale-box">
+            <div>
+              <div class="horizon-header">
+                <label for="anniX">Orizzonte analisi (X anni)</label>
+                <div class="horizon-input-wrap">
+                  <input type="number" id="anniX" value="5" min="1" max="25" />
+                  <span style="font-size:0.78rem;color:var(--muted)">anni</span>
+                </div>
+              </div>
+              <input type="range" id="anniXRange" value="5" min="1" max="15" style="margin-top:6px" />
+            </div>
+
+            <div class="field resale-field">
+              <label for="valoreAutoX">
+                <span>Valore auto a <span class="xLabel">5</span> anni (€)</span>
+                <span class="resale-mode-badge" id="resaleModeBadge">AUTO (-18% / -10% / -5%)</span>
+              </label>
+              <div class="resale-input-group" id="resaleInputGroup">
+                <input type="number" id="valoreAutoX" value="9804" min="0" step="100" />
+                <button type="button" class="icon-btn" id="btnEditResale" title="Modifica manualmente il valore">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                    <path d="m15 5 4 4"/>
+                  </svg>
+                </button>
+                <button type="button" class="icon-btn btn-auto-reset" id="btnAutoResale" style="display:none;" title="Ripristina calcolo automatico">
+                  Auto
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- RIGHT: OUTPUTS -->
+      <div class="outputs-stack">
+        <!-- 1. HERO CARD: RISULTATO PRINCIPALE (SE VENDI L'AUTO A X ANNI) -->
+        <section class="hero-card">
+          <div class="hero-top">
+            <div>
+              <span class="hero-badge">Risultato Reale // Con Rivendita a <span class="xLabel">5</span> Anni</span>
+              <div class="hero-title">Costo Mensile Effettivo</div>
+              <div class="hero-main-value num" id="outCostoMensileEffettivo">—<span>/mese</span></div>
+            </div>
+
+            <div class="hero-side">
+              <div class="hero-sub-row">
+                <span>Costo effettivo a <span class="xLabel">5</span> anni</span>
+                <strong class="num" style="color:var(--lime)" id="outCostoTotaleEffettivo">—</strong>
+              </div>
+              <div class="hero-sub-row">
+                <span>Valore rivendita recuperato</span>
+                <strong class="num" style="color:var(--cyan)" id="outValoreRecuperato">—</strong>
+              </div>
+              <div class="hero-sub-row">
+                <span>Costo reale al km</span>
+                <span class="num" style="color:var(--muted)" id="outCostoKmReale">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Breakdown: Donut Chart + Monthly List -->
+          <div class="hero-breakdown">
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 160 160" id="costDonutSvg" aria-label="Grafico a torta costi mensili"></svg>
+              <div class="donut-center">
+                <span class="donut-center-lbl" id="donutCenterLabel">Totale Effettivo</span>
+                <span class="donut-center-val num" id="donutCenterVal">—</span>
+                <span class="donut-center-pct num" id="donutCenterPct">100%</span>
+              </div>
+            </div>
+
+            <div class="breakdown-box">
+              <div class="breakdown-header">
+                <span>Di cui ogni mese per singola voce:</span>
+                <span style="color:var(--cyan);font-weight:600">Clicca o passa sopra</span>
+              </div>
+              <div class="breakdown-list" id="breakdownList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. PASSAGGI INTERMEDI: SE NON VENDI & DATI TECNICI MOTORE/KM -->
+        <div class="secondary-grid">
+          <!-- Intermediate A: Se NON vendi l'auto -->
+          <div class="sub-card">
+            <div class="sub-card-header">
+              <span>Passaggio Intermedio // Se NON vendi l'auto</span>
+            </div>
+            <div class="mini-metrics">
+              <div class="mini-metric">
+                <span class="lbl">Mensile Totale</span>
+                <span class="val num" id="outNonVendoTotMese">—</span>
+              </div>
+              <div class="mini-metric">
+                <span class="lbl">Solo Mantenimento</span>
+                <span class="val num" id="outNonVendoMantMese">—</span>
+              </div>
+              <div class="mini-metric">
+                <span class="lbl">Spesa Lorda (<span class="xLabel">5</span>a)</span>
+                <span class="val num" id="outSpesaLordaX">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Intermediate B: Km finali & Durata motore residua (compatto) -->
+          <div class="sub-card">
+            <div class="sub-card-header">
+              <span>Dati Intermedi // Chilometraggio &amp; Motore</span>
+            </div>
+            <div class="telemetry-list">
+              <div class="telemetry-item">
+                <span>Km finali dopo <span class="xLabel">5</span> anni</span>
+                <span class="val num" id="outKmFinali">—</span>
+              </div>
+              <div class="telemetry-item">
+                <span>Durata motore residua</span>
+                <span class="val num" id="outMotoreResiduo">—</span>
+              </div>
+              <div class="telemetry-item">
+                <span>Anni rimanenti motore</span>
+                <span class="val num" id="outAnniMotore">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. TABELLA COSTO ANNUO -->
+        <section class="card">
+          <div class="card-title">
+            <span>Dettaglio Costo Annuo &amp; Proiezione</span>
+            <span style="font-size:0.72rem;color:var(--lime)">Riga evidenziata = Anno <span class="xLabel">5</span></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Anno</th>
+                  <th>Km Totali</th>
+                  <th>Carburante</th>
+                  <th>Fissi + Manut. + Gomme + Rev.</th>
+                  <th>Costo Annuo</th>
+                  <th>Spesa Cumulata</th>
+                  <th>Netto se vendi a <span class="xLabel">5</span>a</th>
+                </tr>
+              </thead>
+              <tbody id="annualTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- LOCAL HISTORY SECTION -->
+    <section class="card">
+      <div class="card-title">
+        <span>Storico Risultati Salvati in Locale (<span id="histCount">0</span>)</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnExportTxt" style="padding:4px 10px;font-size:0.74rem;display:inline-flex;align-items:center;gap:5px;border-color:rgba(34,211,238,0.4);color:var(--cyan);" title="Esporta gli input dello storico in un file .txt">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Esporta .txt
+          </button>
+          <button id="btnImportTxt" style="padding:4px 10px;font-size:0.74rem;display:inline-flex;align-items:center;gap:5px;border-color:rgba(163,230,53,0.4);color:var(--lime);" title="Importa veicoli da un file .txt">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Importa .txt
+          </button>
+          <input type="file" id="fileImportTxt" accept=".txt,text/plain" style="display:none;" />
+          <button id="btnToggleCompare" style="padding:4px 10px;font-size:0.74rem;">Confronta Salvati</button>
+          <button id="btnClearHistory" class="btn-danger" style="padding:4px 10px;font-size:0.74rem;">Svuota Storico</button>
+        </div>
+      </div>
+
+      <div id="compareSection" style="display:none;margin-bottom:14px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Veicolo</th>
+                <th>Prezzo + Pass.</th>
+                <th>Orizzonte</th>
+                <th>Valore a X anni</th>
+                <th>Mensile (Non Vendo)</th>
+                <th>Costo Effettivo X anni</th>
+                <th>Costo Mensile Effettivo</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="historyContainer" class="history-grid"></div>
+    </section>
+  </div>
+
+  <div id="toast">Salvato nello storico locale!</div>
+
+  <script>
+    const STORAGE_KEY = 'auto_tco_history_v2';
+
+    const FUEL_PRESETS = {
+      B: { name: 'Benzina', price: 1.82, unit: '€/L', consUnit: 'km/L' },
+      D: { name: 'Gasolio', price: 1.72, unit: '€/L', consUnit: 'km/L' },
+      G: { name: 'GPL', price: 0.74, unit: '€/L', consUnit: 'km/L' },
+      M: { name: 'Metano', price: 1.48, unit: '€/kg', consUnit: 'km/kg' }
+    };
+
+    const DEFAULTS = {
+      veicolo: 'Volkswagen Golf 2.0 TDI',
+      prezzo: 18500,
+      passaggio: 650,
+      kmIniziali: 45000,
+      kmAnnui: 15000,
+      carburante: 'D',
+      consumo: 19.5,
+      costoCarburante: 1.72,
+      manutenzione: 450,
+      bollo: 280,
+      assicurazione: 620,
+      gomme4Anni: 480,
+      revisione: 79,
+      durataMotore: 280000,
+      anniX: 5,
+      valoreAutoX: 9804,
+      isManualResale: false
+    };
+
+    let isManualResale = false;
+
+    function calcAutoResaleValue(prezzo, anniX) {
+      let val = prezzo;
+      for (let y = 1; y <= anniX; y++) {
+        if (y <= 2) {
+          val *= 0.82; // -18% annuo per i primi 2 anni
+        } else if (y <= 12) {
+          val *= 0.90; // -10% annuo per i successivi 10 anni (anni 3..12)
+        } else {
+          val *= 0.95; // -5% annuo per gli anni successivi (dal 13° anno)
+        }
+      }
+      return Math.round(val);
+    }
+
+    function updateResaleUIState() {
+      const badge = $('resaleModeBadge');
+      const group = $('resaleInputGroup');
+      const btnEdit = $('btnEditResale');
+      const btnAuto = $('btnAutoResale');
+
+      if (isManualResale) {
+        badge.textContent = 'MANUALE';
+        badge.classList.add('manual');
+        group.classList.add('is-manual');
+        btnEdit.classList.add('active-pencil');
+        btnEdit.title = 'Valore impostato manualmente';
+        btnAuto.style.display = 'inline-flex';
+      } else {
+        badge.textContent = 'AUTO';
+        badge.classList.remove('manual');
+        group.classList.remove('is-manual');
+        btnEdit.classList.remove('active-pencil');
+        btnEdit.title = 'Clicca per modificare manualmente';
+        btnAuto.style.display = 'none';
+      }
+    }
+
+    const $ = (id) => document.getElementById(id);
+
+    const fmtEur = (n) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+    const fmtEurDec = (n) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+    const fmtInt = (n) => new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 }).format(n);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function getInputs() {
+      const prezzo = Math.max(0, parseFloat($('prezzo').value) || 0);
+      const anniX = Math.max(1, Math.min(30, parseInt($('anniX').value, 10) || 5));
+
+      if (!isManualResale) {
+        const autoVal = calcAutoResaleValue(prezzo, anniX);
+        $('valoreAutoX').value = autoVal;
+      }
+
+      return {
+        veicolo: $('veicolo').value.trim() || 'Veicolo senza nome',
+        prezzo,
+        passaggio: Math.max(0, parseFloat($('passaggio').value) || 0),
+        kmIniziali: Math.max(0, parseFloat($('kmIniziali').value) || 0),
+        kmAnnui: Math.max(0, parseFloat($('kmAnnui').value) || 0),
+        carburante: $('carburante').value,
+        consumo: Math.max(0.1, parseFloat($('consumo').value) || 15),
+        costoCarburante: Math.max(0, parseFloat($('costoCarburante').value) || 0),
+        manutenzione: Math.max(0, parseFloat($('manutenzione').value) || 0),
+        bollo: Math.max(0, parseFloat($('bollo').value) || 0),
+        assicurazione: Math.max(0, parseFloat($('assicurazione').value) || 0),
+        gomme4Anni: Math.max(0, parseFloat($('gomme4Anni').value) || 0),
+        revisione: Math.max(0, parseFloat($('revisione').value) || 0),
+        durataMotore: Math.max(1000, parseFloat($('durataMotore').value) || 250000),
+        anniX,
+        valoreAutoX: Math.max(0, parseFloat($('valoreAutoX').value) || 0),
+        isManualResale
+      };
+    }
+
+    function setInputs(data) {
+      isManualResale = Boolean(data.isManualResale);
+      const merged = { ...DEFAULTS, ...data };
+      Object.keys(DEFAULTS).forEach((k) => {
+        if (k !== 'isManualResale' && merged[k] !== undefined && $(k)) $(k).value = merged[k];
+      });
+      $('anniXRange').value = Math.min(15, merged.anniX || 5);
+      updateResaleUIState();
+      updateFuelLabels(merged.carburante || 'D');
+      calculate();
+    }
+
+    function updateFuelLabels(fuelCode) {
+      const preset = FUEL_PRESETS[fuelCode] || FUEL_PRESETS.B;
+      $('fuelUnitBadge').textContent = preset.unit;
+      $('lblConsumo').textContent = `Consumo (${preset.consUnit})`;
+      $('lblCostoCarb').textContent = `Costo carburante (${preset.unit})`;
+    }
+
+    function calculate() {
+      const d = getInputs();
+
+      // Aggiorna etichette dinamiche "X anni"
+      document.querySelectorAll('.xLabel').forEach((el) => (el.textContent = d.anniX));
+
+      // 1. Calcoli intermedi chilometraggio & motore (dopo X anni)
+      const kmFinaliX = d.kmIniziali + d.kmAnnui * d.anniX;
+      const durataMotoreResidua = d.durataMotore - kmFinaliX;
+      const anniRimanentiMotore = d.kmAnnui > 0 ? durataMotoreResidua / d.kmAnnui : Infinity;
+
+      // 2. Costi operativi annui
+      const costoCarbAnnuo = (d.kmAnnui / d.consumo) * d.costoCarburante;
+      const revisioneAnnua = d.revisione / 2;
+      const costiFissiEManutAnnuo = d.manutenzione + d.bollo + d.assicurazione + (d.gomme4Anni / 4) + revisioneAnnua;
+      const costoOperativoAnnuo = costoCarbAnnuo + costiFissiEManutAnnuo;
+
+      // 3. Passaggio intermedio: Se NON vendi l'auto
+      const costoIniziale = d.prezzo + d.passaggio;
+      const spesaLordaX = costoIniziale + costoOperativoAnnuo * d.anniX;
+      const nonVendoTotMese = spesaLordaX / (d.anniX * 12);
+      const nonVendoMantMese = costoOperativoAnnuo / 12;
+
+      // 4. RISULTATO PRINCIPALE: Se VENDO l'auto all'anno X (usando valoreAutoX inserito dall'utente)
+      const costoTotaleEffettivoX = spesaLordaX - d.valoreAutoX;
+      const costoMensileEffettivo = costoTotaleEffettivoX / (d.anniX * 12);
+      const kmPercorsiX = d.kmAnnui * d.anniX;
+      const costoKmReale = kmPercorsiX > 0 ? costoTotaleEffettivoX / kmPercorsiX : 0;
+
+      // Render Hero Card (Risultato Principale)
+      $('outCostoMensileEffettivo').innerHTML = `${fmtEurDec(costoMensileEffettivo)}<span>/mese</span>`;
+      $('outCostoTotaleEffettivo').textContent = fmtEur(costoTotaleEffettivoX);
+      $('outValoreRecuperato').textContent = fmtEur(d.valoreAutoX);
+      $('outCostoKmReale').textContent = `${fmtEurDec(costoKmReale)} / km`;
+
+      // Render Scomposizione Mensile & Grafico a Ciambella Interattivo
+      const fuelName = (FUEL_PRESETS[d.carburante] || FUEL_PRESETS.B).name;
+      const mesiTotali = d.anniX * 12;
+      const svalutazioneTotale = d.prezzo - d.valoreAutoX;
+
+      const breakdownItems = [
+        { key: 'svalutazione', label: 'Svalutazione', monthly: svalutazioneTotale / mesiTotali, color: '#a3e635' },
+        { key: 'carburante', label: fuelName, monthly: costoCarbAnnuo / 12, color: '#22d3ee' },
+        { key: 'assicurazione', label: 'Assicurazione', monthly: d.assicurazione / 12, color: '#f59e0b' },
+        { key: 'manutenzione', label: 'Manutenzione', monthly: d.manutenzione / 12, color: '#c084fc' },
+        { key: 'bollo', label: 'Bollo', monthly: d.bollo / 12, color: '#f43f5e' },
+        { key: 'gomme', label: 'Gomme', monthly: d.gomme4Anni / 48, color: '#38bdf8' },
+        { key: 'revisione', label: 'Revisione (2 anni)', monthly: revisioneAnnua / 12, color: '#f472b6' },
+        { key: 'passaggio', label: 'Passaggio prop.', monthly: d.passaggio / mesiTotali, color: '#94a3b8' }
+      ];
+
+      renderCostBreakdown(breakdownItems, costoMensileEffettivo);
+
+      // Render Passaggio Intermedio: Se NON vendi
+      $('outNonVendoTotMese').textContent = `${fmtEurDec(nonVendoTotMese)}/m`;
+      $('outNonVendoMantMese').textContent = `${fmtEurDec(nonVendoMantMese)}/m`;
+      $('outSpesaLordaX').textContent = fmtEur(spesaLordaX);
+
+      // Render Dati Intermedi: Km finali & Motore
+      $('outKmFinali').textContent = `${fmtInt(kmFinaliX)} km`;
+
+      const elMotore = $('outMotoreResiduo');
+      const elAnniMot = $('outAnniMotore');
+      if (durataMotoreResidua >= 0) {
+        elMotore.textContent = `${fmtInt(durataMotoreResidua)} km`;
+        elMotore.classList.remove('warn');
+        elAnniMot.textContent = Number.isFinite(anniRimanentiMotore) ? `${anniRimanentiMotore.toFixed(1)} anni` : '∞';
+        elAnniMot.classList.remove('warn');
+      } else {
+        elMotore.textContent = `Superata di ${fmtInt(Math.abs(durataMotoreResidua))} km`;
+        elMotore.classList.add('warn');
+        elAnniMot.textContent = '0 anni (limite superato)';
+        elAnniMot.classList.add('warn');
+      }
+
+      // Render Tabella Costo Annuo
+      const maxRows = Math.max(d.anniX, 10);
+      let rowsHtml = '';
+      for (let t = 1; t <= maxRows; t++) {
+        const kmT = d.kmIniziali + d.kmAnnui * t;
+        const cumT = costoIniziale + costoOperativoAnnuo * t;
+        const isTarget = t === d.anniX;
+        const nettoSeVendiX = isTarget ? fmtEur(cumT - d.valoreAutoX) : '—';
+
+        rowsHtml += `
+          <tr class="${isTarget ? 'target-year' : ''}">
+            <td class="num">Anno ${t} ${isTarget ? '◀' : ''}</td>
+            <td class="num">${fmtInt(kmT)} km</td>
+            <td class="num">${fmtEur(costoCarbAnnuo)}</td>
+            <td class="num">${fmtEur(costiFissiEManutAnnuo)}</td>
+            <td class="num">${fmtEur(costoOperativoAnnuo)}</td>
+            <td class="num">${fmtEur(cumT)}</td>
+            <td class="num">${nettoSeVendiX}</td>
+          </tr>
+        `;
+      }
+      $('annualTableBody').innerHTML = rowsHtml;
+
+      return {
+        inputs: d,
+        summary: {
+          kmFinaliX,
+          spesaLordaX,
+          nonVendoTotMese,
+          costoTotaleEffettivoX,
+          costoMensileEffettivo
+        }
+      };
+    }
+
+    let pinnedSliceKey = null;
+
+    function renderCostBreakdown(items, totalMonthly) {
+      const svg = $('costDonutSvg');
+      const listEl = $('breakdownList');
+      const radius = 58;
+      const circumference = 2 * Math.PI * radius;
+
+      // Solo i valori positivi contribuiscono agli archi del grafico
+      const positiveSum = items.reduce((acc, it) => acc + Math.max(0, it.monthly), 0);
+      let cumulativePercent = 0;
+
+      svg.innerHTML = items.map((item) => {
+        const posVal = Math.max(0, item.monthly);
+        const fraction = positiveSum > 0 ? posVal / positiveSum : 0;
+        const dashLength = fraction * circumference;
+        const dashOffset = -cumulativePercent * circumference;
+        cumulativePercent += fraction;
+
+        if (dashLength <= 0.01) return '';
+
+        return `<circle
+          class="donut-slice"
+          data-key="${item.key}"
+          cx="80"
+          cy="80"
+          r="${radius}"
+          stroke="${item.color}"
+          stroke-dasharray="${dashLength.toFixed(2)} ${circumference.toFixed(2)}"
+          stroke-dashoffset="${dashOffset.toFixed(2)}"
+        />`;
+      }).join('');
+
+      listEl.innerHTML = items.map((item) => {
+        const pct = positiveSum > 0 && item.monthly > 0 ? (item.monthly / positiveSum) * 100 : 0;
+        const pctText = item.monthly < 0 ? 'plusv.' : `${pct.toFixed(1)}%`;
+        return `
+          <div class="bd-item" data-key="${item.key}">
+            <div class="bd-left">
+              <span class="bd-dot" style="background:${item.color}"></span>
+              <span class="bd-name">${item.label}</span>
+            </div>
+            <div class="bd-right num">
+              <span class="bd-val">${fmtEurDec(item.monthly)}</span>
+              <span class="bd-pct">(${pctText})</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const resetCenter = () => {
+        $('donutCenterLabel').textContent = 'Totale Effettivo';
+        $('donutCenterVal').textContent = `${fmtEurDec(totalMonthly)}/m`;
+        $('donutCenterPct').textContent = '100%';
+        $('donutCenterPct').style.color = 'var(--lime)';
+        document.querySelectorAll('.donut-slice, .bd-item').forEach((el) => el.classList.remove('active'));
+      };
+
+      const highlightKey = (key) => {
+        const target = items.find((i) => i.key === key);
+        if (!target) return resetCenter();
+        const pct = positiveSum > 0 && target.monthly > 0 ? (target.monthly / positiveSum) * 100 : 0;
+        $('donutCenterLabel').textContent = target.label;
+        $('donutCenterVal').textContent = `${fmtEurDec(target.monthly)}/m`;
+        $('donutCenterPct').textContent = target.monthly < 0 ? 'Plusvalenza' : `${pct.toFixed(1)}% del totale`;
+        $('donutCenterPct').style.color = target.color;
+
+        document.querySelectorAll('.donut-slice, .bd-item').forEach((el) => {
+          el.classList.toggle('active', el.dataset.key === key);
+        });
+      };
+
+      if (pinnedSliceKey && items.some((i) => i.key === pinnedSliceKey)) {
+        highlightKey(pinnedSliceKey);
+      } else {
+        pinnedSliceKey = null;
+        resetCenter();
+      }
+
+      document.querySelectorAll('.donut-slice, .bd-item').forEach((el) => {
+        const key = el.dataset.key;
+        el.addEventListener('mouseenter', () => highlightKey(key));
+        el.addEventListener('mouseleave', () => {
+          if (pinnedSliceKey) highlightKey(pinnedSliceKey);
+          else resetCenter();
+        });
+        el.addEventListener('click', () => {
+          pinnedSliceKey = pinnedSliceKey === key ? null : key;
+          if (pinnedSliceKey) highlightKey(pinnedSliceKey);
+          else resetCenter();
+        });
+      });
+    }
+
+    // LocalStorage History Management
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderHistory();
+    }
+
+    function addCurrentToHistory() {
+      const current = calculate();
+      const list = loadHistory();
+      const entry = {
+        id: Date.now(),
+        savedAt: new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        inputs: current.inputs,
+        summary: current.summary
+      };
+      list.unshift(entry);
+      saveHistory(list);
+      showToast(`"${current.inputs.veicolo}" salvato nello storico!`);
+    }
+
+    function deleteHistoryItem(id) {
+      const list = loadHistory().filter((item) => item.id !== id);
+      saveHistory(list);
+      showToast('Voce eliminata dallo storico');
+    }
+
+    function loadHistoryItem(id) {
+      const item = loadHistory().find((x) => x.id === id);
+      if (!item) return;
+      setInputs(item.inputs);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Caricato: ${item.inputs.veicolo}`);
+    }
+
+    function renderHistory() {
+      const list = loadHistory();
+      $('histCount').textContent = list.length;
+
+      if (list.length === 0) {
+        $('historyContainer').innerHTML = `<div class="empty-msg">Nessun calcolo salvato. Configura un veicolo e clicca su <strong>"+ Salva nello storico"</strong> per confrontare più auto.</div>`;
+        $('compareTableBody').innerHTML = '';
+        return;
+      }
+
+      $('historyContainer').innerHTML = list.map((item) => {
+        const { inputs: inp, summary: sum } = item;
+        return `
+          <div class="hist-item">
+            <div class="hist-head">
+              <div>
+                <div class="hist-title">${escapeHtml(inp.veicolo)}</div>
+                <div class="hist-date">${item.savedAt} • ${inp.carburante} • ${fmtInt(inp.kmAnnui)} km/anno</div>
+              </div>
+              <span class="num" style="font-size:0.78rem;color:var(--cyan);font-weight:700">${inp.anniX} anni</span>
+            </div>
+            <div class="hist-stats num">
+              <div><span style="color:var(--muted)">Acquisto:</span><br><strong>${fmtEur(inp.prezzo)}</strong></div>
+              <div><span style="color:var(--muted)">Rivendita a ${inp.anniX}a (${inp.isManualResale ? 'Man.' : 'Auto'}):</span><br><strong style="color:var(--cyan)">${fmtEur(inp.valoreAutoX)}</strong></div>
+              <div><span style="color:var(--muted)">Costo eff. ${inp.anniX}a:</span><br><strong>${fmtEur(sum.costoTotaleEffettivoX)}</strong></div>
+              <div><span style="color:var(--muted)">Mensile eff.:</span><br><strong style="color:var(--lime)">${fmtEurDec(sum.costoMensileEffettivo)}/m</strong></div>
+            </div>
+            <div class="hist-actions">
+              <button onclick="loadHistoryItem(${item.id})">Carica</button>
+              <button class="btn-danger" onclick="deleteHistoryItem(${item.id})">Elimina</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Tabella comparativa ordinata per Costo Mensile Effettivo crescente
+      const sorted = [...list].sort((a, b) => a.summary.costoMensileEffettivo - b.summary.costoMensileEffettivo);
+      $('compareTableBody').innerHTML = sorted.map((item) => {
+        const { inputs: inp, summary: sum } = item;
+        return `
+          <tr>
+            <td style="font-weight:700">${escapeHtml(inp.veicolo)}</td>
+            <td class="num">${fmtEur(inp.prezzo + inp.passaggio)}</td>
+            <td class="num">${inp.anniX} anni</td>
+            <td class="num" style="color:var(--cyan)">${fmtEur(inp.valoreAutoX)}</td>
+            <td class="num" style="color:var(--muted)">${fmtEurDec(sum.nonVendoTotMese)}/mese</td>
+            <td class="num">${fmtEur(sum.costoTotaleEffettivoX)}</td>
+            <td class="num" style="color:var(--lime);font-weight:800">${fmtEurDec(sum.costoMensileEffettivo)}/mese</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function computeSummaryFromInputs(d) {
+      const prezzo = Math.max(0, parseFloat(d.prezzo) || 0);
+      const passaggio = Math.max(0, parseFloat(d.passaggio) || 0);
+      const kmIniziali = Math.max(0, parseFloat(d.kmIniziali) || 0);
+      const kmAnnui = Math.max(0, parseFloat(d.kmAnnui) || 0);
+      const consumo = Math.max(0.1, parseFloat(d.consumo) || 15);
+      const costoCarburante = Math.max(0, parseFloat(d.costoCarburante) || 0);
+      const manutenzione = Math.max(0, parseFloat(d.manutenzione) || 0);
+      const bollo = Math.max(0, parseFloat(d.bollo) || 0);
+      const assicurazione = Math.max(0, parseFloat(d.assicurazione) || 0);
+      const gomme4Anni = Math.max(0, parseFloat(d.gomme4Anni) || 0);
+      const revisione = Math.max(0, parseFloat(d.revisione) || 0);
+      const anniX = Math.max(1, Math.min(30, parseInt(d.anniX, 10) || 5));
+      const isManual = Boolean(d.isManualResale);
+      const valoreAutoX = isManual
+        ? Math.max(0, parseFloat(d.valoreAutoX) || 0)
+        : calcAutoResaleValue(prezzo, anniX);
+
+      const kmFinaliX = kmIniziali + kmAnnui * anniX;
+      const costoCarbAnnuo = (kmAnnui / consumo) * costoCarburante;
+      const costiFissiEManutAnnuo = manutenzione + bollo + assicurazione + (gomme4Anni / 4) + (revisione / 2);
+      const costoOperativoAnnuo = costoCarbAnnuo + costiFissiEManutAnnuo;
+      const spesaLordaX = prezzo + passaggio + costoOperativoAnnuo * anniX;
+      const nonVendoTotMese = spesaLordaX / (anniX * 12);
+      const costoTotaleEffettivoX = spesaLordaX - valoreAutoX;
+      const costoMensileEffettivo = costoTotaleEffettivoX / (anniX * 12);
+
+      return {
+        inputs: {
+          ...DEFAULTS,
+          ...d,
+          prezzo,
+          passaggio,
+          kmIniziali,
+          kmAnnui,
+          consumo,
+          costoCarburante,
+          manutenzione,
+          bollo,
+          assicurazione,
+          gomme4Anni,
+          revisione,
+          durataMotore: Math.max(1000, parseFloat(d.durataMotore) || 250000),
+          anniX,
+          valoreAutoX,
+          isManualResale: isManual
+        },
+        summary: {
+          kmFinaliX,
+          spesaLordaX,
+          nonVendoTotMese,
+          costoTotaleEffettivoX,
+          costoMensileEffettivo
+        }
+      };
+    }
+
+    function exportHistoryTxt() {
+      const list = loadHistory();
+      const itemsToExport = list.length > 0
+        ? list.map((item) => item.inputs)
+        : [getInputs()];
+
+      const nowStr = new Date().toLocaleDateString('it-IT', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      const header = [
+        '# AUTO // TCO — STORICO INPUT VEICOLI',
+        `# Esportato il: ${nowStr}`,
+        `# Totale veicoli: ${itemsToExport.length}`,
+        ''
+      ].join('\n');
+
+      const blocks = itemsToExport.map((inp) => [
+        '=== VEICOLO ===',
+        `NOME = ${inp.veicolo}`,
+        `PREZZO_ACQUISTO = ${inp.prezzo}`,
+        `PASSAGGIO = ${inp.passaggio}`,
+        `KM_INIZIALI = ${inp.kmIniziali}`,
+        `KM_ANNUI = ${inp.kmAnnui}`,
+        `CARBURANTE = ${inp.carburante}`,
+        `CONSUMO = ${inp.consumo}`,
+        `COSTO_CARBURANTE = ${inp.costoCarburante}`,
+        `MANUTENZIONE_ANNUA = ${inp.manutenzione}`,
+        `BOLLO_ANNUO = ${inp.bollo}`,
+        `ASSICURAZIONE_ANNUA = ${inp.assicurazione}`,
+        `GOMME_4_ANNI = ${inp.gomme4Anni}`,
+        `REVISIONE_2_ANNI = ${inp.revisione ?? 79}`,
+        `DURATA_MOTORE = ${inp.durataMotore}`,
+        `ANNI_ANALISI = ${inp.anniX}`,
+        `VALORE_RIVENDITA = ${inp.valoreAutoX}`,
+        `RIVENDITA_MANUALE = ${inp.isManualResale ? 'true' : 'false'}`
+      ].join('\n')).join('\n\n');
+
+      const content = header + blocks + '\n';
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateSlug = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `storico_auto_tco_${dateSlug}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(list.length > 0
+        ? `Esportati ${list.length} veicoli in .txt`
+        : 'Esportata configurazione attuale in .txt');
+    }
+
+    function parseTxtVehicles(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return [];
+
+      // Fallback JSON se il file contiene JSON valido
+      if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          const arr = Array.isArray(parsed) ? parsed : [parsed];
+          return arr.map((x) => (x && x.inputs ? x.inputs : x)).filter((x) => x && typeof x === 'object');
+        } catch {
+          // Prosegui con parser testuale
+        }
+      }
+
+      const keyMap = {
+        NOME: 'veicolo',
+        VEICOLO: 'veicolo',
+        PREZZO_ACQUISTO: 'prezzo',
+        PREZZO: 'prezzo',
+        PASSAGGIO: 'passaggio',
+        KM_INIZIALI: 'kmIniziali',
+        KM_ANNUI: 'kmAnnui',
+        CARBURANTE: 'carburante',
+        CONSUMO: 'consumo',
+        COSTO_CARBURANTE: 'costoCarburante',
+        MANUTENZIONE_ANNUA: 'manutenzione',
+        MANUTENZIONE: 'manutenzione',
+        BOLLO_ANNUO: 'bollo',
+        BOLLO: 'bollo',
+        ASSICURAZIONE_ANNUA: 'assicurazione',
+        ASSICURAZIONE: 'assicurazione',
+        GOMME_4_ANNI: 'gomme4Anni',
+        REVISIONE_2_ANNI: 'revisione',
+        REVISIONE: 'revisione',
+        DURATA_MOTORE: 'durataMotore',
+        ANNI_ANALISI: 'anniX',
+        ANNI_X: 'anniX',
+        VALORE_RIVENDITA: 'valoreAutoX',
+        VALORE_AUTO_X: 'valoreAutoX',
+        RIVENDITA_MANUALE: 'isManualResale'
+      };
+
+      const rawBlocks = trimmed.includes('=== VEICOLO ===')
+        ? trimmed.split(/===\s*VEICOLO\s*===/i).slice(1)
+        : [trimmed];
+
+      const results = [];
+      for (const block of rawBlocks) {
+        const obj = {};
+        let foundAnyKey = false;
+        const lines = block.split(/\r?\n/);
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line || line.startsWith('#') || line.startsWith('//')) continue;
+          const eqIdx = line.indexOf('=');
+          if (eqIdx === -1) continue;
+
+          const rawKey = line.slice(0, eqIdx).trim().toUpperCase();
+          const rawVal = line.slice(eqIdx + 1).trim();
+          const mappedKey = keyMap[rawKey];
+          if (!mappedKey) continue;
+
+          foundAnyKey = true;
+          if (mappedKey === 'veicolo') {
+            obj.veicolo = rawVal || 'Veicolo importato';
+          } else if (mappedKey === 'carburante') {
+            const code = rawVal.toUpperCase().charAt(0);
+            obj.carburante = FUEL_PRESETS[code] ? code : 'B';
+          } else if (mappedKey === 'isManualResale') {
+            obj.isManualResale = /^(true|1|si|sì|manuale)$/i.test(rawVal);
+          } else {
+            const num = parseFloat(rawVal.replace(',', '.'));
+            if (!Number.isNaN(num)) obj[mappedKey] = num;
+          }
+        }
+
+        if (foundAnyKey) results.push(obj);
+      }
+
+      return results;
+    }
+
+    function handleImportTxtFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const parsedInputsList = parseTxtVehicles(String(ev.target.result || ''));
+        if (parsedInputsList.length === 0) {
+          showToast('Nessun veicolo valido trovato nel file .txt');
+          return;
+        }
+
+        const existing = loadHistory();
+        const nowLabel = new Date().toLocaleDateString('it-IT', {
+          day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'
+        });
+
+        const newEntries = parsedInputsList.map((rawInp, idx) => {
+          const computed = computeSummaryFromInputs(rawInp);
+          return {
+            id: Date.now() + idx,
+            savedAt: `${nowLabel} (imp.)`,
+            inputs: computed.inputs,
+            summary: computed.summary
+          };
+        });
+
+        saveHistory([...newEntries, ...existing]);
+        showToast(`Importati ${newEntries.length} ${newEntries.length === 1 ? 'veicolo' : 'veicoli'} dal file .txt!`);
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    // Event Listeners
+    $('tcoForm').addEventListener('input', (e) => {
+      if (e.target.id === 'anniXRange') {
+        $('anniX').value = e.target.value;
+      } else if (e.target.id === 'anniX') {
+        $('anniXRange').value = Math.min(15, Math.max(1, e.target.value || 1));
+      } else if (e.target.id === 'valoreAutoX') {
+        isManualResale = true;
+        updateResaleUIState();
+      }
+      calculate();
+    });
+
+    $('btnEditResale').addEventListener('click', () => {
+      isManualResale = true;
+      updateResaleUIState();
+      $('valoreAutoX').focus();
+      $('valoreAutoX').select();
+    });
+
+    $('btnAutoResale').addEventListener('click', () => {
+      isManualResale = false;
+      updateResaleUIState();
+      calculate();
+      showToast('Valore rivendita ricalcolato in automatico');
+    });
+
+    $('carburante').addEventListener('change', (e) => {
+      const code = e.target.value;
+      updateFuelLabels(code);
+      if (FUEL_PRESETS[code]) {
+        $('costoCarburante').value = FUEL_PRESETS[code].price;
+      }
+      calculate();
+    });
+
+    $('btnSave').addEventListener('click', addCurrentToHistory);
+
+    $('btnReset').addEventListener('click', () => {
+      setInputs(DEFAULTS);
+      showToast('Valori predefiniti ripristinati');
+    });
+
+    $('btnClearHistory').addEventListener('click', () => {
+      saveHistory([]);
+      showToast('Storico locale svuotato');
+    });
+
+    $('btnExportTxt').addEventListener('click', exportHistoryTxt);
+
+    $('btnImportTxt').addEventListener('click', () => {
+      $('fileImportTxt').value = '';
+      $('fileImportTxt').click();
+    });
+
+    $('fileImportTxt').addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleImportTxtFile(e.target.files[0]);
+      }
+    });
+
+    $('btnToggleCompare').addEventListener('click', () => {
+      const sec = $('compareSection');
+      const isHidden = sec.style.display === 'none';
+      sec.style.display = isHidden ? 'block' : 'none';
+      $('btnToggleCompare').textContent = isHidden ? 'Nascondi Confronto' : 'Confronta Salvati';
+    });
+
+    // Init
+    updateResaleUIState();
+    updateFuelLabels($('carburante').value);
+    calculate();
+    renderHistory();
+  </script>
+</body>
+</html>
